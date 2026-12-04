@@ -1,5 +1,31 @@
-import pygame
 
-def EscenarioJuego(ventana, anchuraVentana, alturaVentana):
-    pygame.draw.rect(ventana, (112, 209, 244), (0, 0, anchuraVentana, alturaVentana-140), width=0)
-    pygame.draw.rect(ventana, (0, 255, 0), (0, alturaVentana-140, anchuraVentana, 140), width=0)
+import pygame
+import os
+
+
+base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+caminhos = {
+    "menu": os.path.join(
+        base, "Sprites", "Escenario", "Escenario1.jpg"
+    ),
+    "juego": os.path.join(
+        base, "Sprites", "Escenario", "Escenario2.jpg"
+    )
+}
+
+cenarios = {}
+
+
+def EscenarioJuego(ventana, anchuraVentana, alturaVentana, tipo="juego"):
+
+    if tipo not in cenarios:
+
+        imagem = pygame.image.load(caminhos[tipo]).convert()
+
+        cenarios[tipo] = pygame.transform.scale(
+            imagem,
+            (anchuraVentana, alturaVentana)
+        )
+
+    ventana.blit(cenarios[tipo], (0, 0))
