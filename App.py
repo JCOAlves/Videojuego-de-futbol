@@ -20,37 +20,16 @@ pygame.display.set_caption("Videojuego de Futbol")
 relogio = pygame.time.Clock()
 
 FPS = 60
-
 velocidadeInicial = 4
 velocidadeArquero = velocidadeInicial
-
 pontuacao = 0
 pontuacaoMaxima = 40
-
 tipoInterfaz = "menu"
-
 capturando = False
 
-dadosArquero = {
-    "pontoX": 200,
-    "pontoY": 270,
-    "anchura": 170,
-    "altura": 280
-}
-
-dadosBalon = {
-    "pontoX": 440,
-    "pontoY": 580,
-    "radioCirculo": 35
-}
-
-dadosPorteria = {
-    "pontoX": 75,
-    "pontoY": 190,
-    "anchura": 800,
-    "altura": 380
-}
-
+dadosArquero = { "pontoX": 200, "pontoY": 270, "anchura": 170, "altura": 280 }
+dadosBalon = { "pontoX": 440, "pontoY": 565, "radioCirculo": 35 }
+dadosPorteria = { "pontoX": 75, "pontoY": 190, "anchura": 800, "altura": 380 }
 
 def criarObjetos():
     arquero = Arquero(
@@ -76,7 +55,6 @@ def criarObjetos():
 
     return arquero, balon, porteria
 
-
 arquero, balonFutbol, porteriaArquero = criarObjetos()
 
 
@@ -90,15 +68,10 @@ def reiniciarJuego():
     global capturando
 
     pontuacao = 0
-
     velocidadeArquero = velocidadeInicial
-
     capturando = False
-
     arquero, balonFutbol, porteriaArquero = criarObjetos()
-
     tipoInterfaz = "juego"
-
 
 def finalizarJuego():
     global tipoInterfaz
@@ -127,196 +100,112 @@ while True:
 
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             mouse = event.pos
-            if tipoInterfaz == "menu":
-                botoes = InterfazJuego(
-                    Ventana,
-                    "menu",
-                    pontuacao
-                )
+            match tipoInterfaz:
+                case "menu":
+                    botoes = InterfazJuego(Ventana, "menu", pontuacao)
+                    botaoPlay, botaoCreditos, botaoSalir = botoes
 
-                botaoPlay, botaoCreditos, botaoSalir = botoes
+                    if botaoPlay.collidepoint(mouse):
+                        reiniciarJuego()
 
-                if botaoPlay.collidepoint(mouse):
-                    reiniciarJuego()
+                    elif botaoCreditos.collidepoint(mouse):
+                        tipoInterfaz = "creditos"
 
-                elif botaoCreditos.collidepoint(mouse):
-                    tipoInterfaz = "creditos"
+                    elif botaoSalir.collidepoint(mouse):
+                        pygame.quit()
+                        sys.exit()
 
-                elif botaoSalir.collidepoint(mouse):
-                    pygame.quit()
-                    sys.exit()
+                case "creditos":
+                    botaoVoltar = InterfazJuego(Ventana, "creditos", pontuacao)
 
-            elif tipoInterfaz == "creditos":
-                botaoVoltar = InterfazJuego(
-                    Ventana,
-                    "creditos",
-                    pontuacao
-                )
+                    if botaoVoltar.collidepoint(mouse):
+                        tipoInterfaz = "menu"
 
-                if botaoVoltar.collidepoint(mouse):
-                    tipoInterfaz = "menu"
+                case "juego":
+                    processarChute(mouse)
 
-            elif tipoInterfaz == "juego":
-                processarChute(mouse)
+                case _:
+                    botoes = InterfazJuego(Ventana, tipoInterfaz, pontuacao)
+                    botaoReintentar, botaoSalir = botoes
 
-            elif tipoInterfaz in ["derrota", "victoria"]:
-                botoes = InterfazJuego(
-                    Ventana,
-                    tipoInterfaz,
-                    pontuacao
-                )
+                    if botaoReintentar.collidepoint(mouse):
+                        reiniciarJuego()
 
-                botaoReintentar, botaoSalir = botoes
-
-                if botaoReintentar.collidepoint(mouse):
-
-                    reiniciarJuego()
-
-                elif botaoSalir.collidepoint(mouse):
-
-                    pygame.quit()
-                    sys.exit()
+                    elif botaoSalir.collidepoint(mouse):
+                        pygame.quit()
+                        sys.exit()
 
         if event.type == pygame.KEYDOWN:
             if tipoInterfaz == "juego":
-
                 if event.key in [pygame.K_LEFT, pygame.K_a]:
-
-                    processarChute((
-                        dadosPorteria["pontoX"] + 95,
-                        325
-                    ))
+                    processarChute((dadosPorteria["pontoX"] + 95, 325))
 
                 elif event.key in [pygame.K_RIGHT, pygame.K_d]:
-                    processarChute((
-                        dadosPorteria["pontoX"] +
-                        dadosPorteria["anchura"] - 95,
-                        325
-                    ))
+                    processarChute((dadosPorteria["pontoX"] + dadosPorteria["anchura"] - 95, 325))
 
                 elif event.key in [pygame.K_UP, pygame.K_w]:
-                    processarChute((
-                        dadosBalon["pontoX"] + 35,
-                        325
-                    ))
+                    processarChute((dadosBalon["pontoX"] + 35, 325))
 
                 elif event.key == pygame.K_ESCAPE:
                     tipoInterfaz = "menu"
 
-    if tipoInterfaz == "menu":
-        EscenarioJuego(
-            Ventana,
-            dimensionesVentana["anchura"],
-            dimensionesVentana["altura"],
-            "menu"
-        )
+    match tipoInterfaz:
+        case "menu":
+            EscenarioJuego(Ventana, dimensionesVentana["anchura"], dimensionesVentana["altura"], "menu")
+            InterfazJuego(Ventana, "menu", pontuacao)
 
-        InterfazJuego(
-            Ventana,
-            "menu",
-            pontuacao
-        )
+        case "creditos":
+            EscenarioJuego(Ventana, dimensionesVentana["anchura"], dimensionesVentana["altura"], "menu")
+            InterfazJuego(Ventana, "creditos", pontuacao)
 
-    elif tipoInterfaz == "creditos":
-        EscenarioJuego(
-            Ventana,
-            dimensionesVentana["anchura"],
-            dimensionesVentana["altura"],
-            "menu"
-        )
+        case "juego":
+            EscenarioJuego(Ventana, dimensionesVentana["anchura"], dimensionesVentana["altura"], "juego")
+            
+            porteriaArquero.iniciarPorteria(Ventana)
 
-        InterfazJuego(
-            Ventana,
-            "creditos",
-            pontuacao
-        )
+            if not capturando:
+                arquero.defensaPorteria(velocidadeArquero, dadosPorteria["pontoX"], dadosPorteria["pontoX"] + dadosPorteria["anchura"])
 
-    elif tipoInterfaz == "juego":
-        EscenarioJuego(
-            Ventana,
-            dimensionesVentana["anchura"],
-            dimensionesVentana["altura"],
-            "juego"
-        )
+                balonFutbol.disparo()
 
-        porteriaArquero.iniciarPorteria(Ventana)
+                if (balonFutbol.emTrajeto and arquero.colisionArquero(balonFutbol)):
+                    capturando = True
+                    arquero.direccionMovimento = "Paro"
 
-        if not capturando:
-            arquero.defensaPorteria(
-                velocidadeArquero,
-                dadosPorteria["pontoX"],
-                dadosPorteria["pontoX"] + dadosPorteria["anchura"]
-            )
+                    arquero.capturarBalon()
 
-            balonFutbol.disparo()
+                    balonFutbol.emTrajeto = False
 
-            if (
-                balonFutbol.emTrajeto
-                and arquero.colisionArquero(balonFutbol)
-            ):
+                elif (not balonFutbol.emTrajeto and balonFutbol.progresso >= 1.0):
+                    if porteriaArquero.areaGol.colliderect(balonFutbol.rect):
+                        pontuacao += 1
+                        
+                        velocidadeArquero = velocidadeInicial + (pontuacao // 5) * 1.5
 
-                capturando = True
+                        if pontuacao >= pontuacaoMaxima:
+                            iniciarVictoria()
 
-                arquero.direccionMovimento = "Paro"
+                    else:
+                        finalizarJuego()
 
-                arquero.capturarBalon()
+                    if tipoInterfaz == "juego":
+                        balonFutbol.reiniciarBalon()
 
-                balonFutbol.emTrajeto = False
+            arquero.iniciarArquero(Ventana)
 
-            elif (
-                not balonFutbol.emTrajeto
-                and balonFutbol.progresso >= 1.0
-            ):
+            if not capturando:
+                balonFutbol.iniciarBalon(Ventana)
 
-                if porteriaArquero.areaGol.colliderect(balonFutbol.rect):
+            if tipoInterfaz == "juego":
+                InterfazJuego(Ventana, "juego", pontuacao)
 
-                    pontuacao += 1
-                    
-                    velocidadeArquero = velocidadeInicial + (pontuacao // 5) * 1.5
+            if capturando and arquero.animacionTerminada:
+                finalizarJuego()
 
-                    if pontuacao >= pontuacaoMaxima:
+        case "derrota":
+            InterfazJuego(Ventana, "derrota", pontuacao)
 
-                        iniciarVictoria()
-
-                else:
-
-                    finalizarJuego()
-
-                if tipoInterfaz == "juego":
-
-                    balonFutbol.reiniciarBalon()
-
-        arquero.iniciarArquero(Ventana)
-
-        if not capturando:
-            balonFutbol.iniciarBalon(Ventana)
-
-        if tipoInterfaz == "juego":
-
-            InterfazJuego(
-                Ventana,
-                "juego",
-                pontuacao
-            )
-
-        if capturando and arquero.animacionTerminada:
-
-            finalizarJuego()
-
-    elif tipoInterfaz == "derrota":
-
-        InterfazJuego(
-            Ventana,
-            "derrota",
-            pontuacao
-        )
-
-    elif tipoInterfaz == "victoria":
-
-        InterfazJuego(
-            Ventana,
-            "victoria",
-            pontuacao
-        )
+        case "victoria":
+            InterfazJuego(Ventana, "victoria", pontuacao)
 
     pygame.display.flip()
